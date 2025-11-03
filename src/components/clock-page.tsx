@@ -13,7 +13,7 @@ import { ChronoSyncIcon } from "@/components/chronosync-icon";
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 
-export function ClockPage() {
+export function ClockPage({ initialTime }: { initialTime: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -23,8 +23,7 @@ export function ClockPage() {
   };
 
   const [timezones, setTimezones] = useState(getTzFromParams());
-  const now = new Date();
-
+  
   useEffect(() => {
     setTimezones(getTzFromParams());
   }, [searchParams]);
@@ -66,7 +65,7 @@ export function ClockPage() {
                 key={tz}
                 index={index}
                 timezone={tz}
-                initialTime={now.toISOString()}
+                initialTime={initialTime}
                 currentTzs={timezones}
                 moveCard={moveCard}
               />
