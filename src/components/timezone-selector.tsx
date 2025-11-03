@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { useFormStatus } from "react-dom";
 function SubmitButton() {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="bg-primary/90 text-primary-foreground hover:bg-primary/100 rounded-full">
           <PlusCircle className="mr-2 h-4 w-4" /> Add Timezone
         </Button>
     )
@@ -36,10 +37,10 @@ export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
         onValueChange={setSelectedTz}
         value={selectedTz}
       >
-        <SelectTrigger className="w-auto min-w-[200px] md:min-w-[280px]">
+        <SelectTrigger className="w-auto min-w-[200px] md:min-w-[280px] rounded-full bg-white/5 backdrop-blur-lg border border-white/10 shadow-md">
           <SelectValue placeholder="Select a timezone" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="bg-black/50 backdrop-blur-xl border-white/10">
           {timezoneList.map((tz) => (
             <SelectItem
               key={tz.value}

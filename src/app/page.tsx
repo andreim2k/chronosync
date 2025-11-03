@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TimezoneDetector } from "@/components/timezone-detector";
+import { ChronoSyncIcon } from "@/components/chronosync-icon";
 
 export const dynamic = "force-dynamic";
 
@@ -26,18 +27,21 @@ export default function Home({
   const now = new Date();
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-4 sm:p-12 md:p-24 bg-background text-foreground">
+    <main className="relative flex min-h-screen flex-col items-center p-4 sm:p-12 md:p-24">
       <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight bg-gradient-to-r from-primary to-purple-400 text-transparent bg-clip-text mb-4 lg:mb-0">
-          ChronoSync
-        </h1>
+        <div className="flex items-center gap-4">
+          <ChronoSyncIcon className="h-12 w-12 text-primary" />
+          <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight text-primary">
+            ChronoSync
+          </h1>
+        </div>
         <div className="mt-4 lg:mt-0">
           <TimezoneSelector currentTzs={uniqueTimezones} />
         </div>
       </div>
 
       {uniqueTimezones.length > 0 ? (
-        <div className="w-full max-w-5xl grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="w-full max-w-5xl grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {uniqueTimezones.map((tz) => (
             <ClockDisplay
               key={tz}
@@ -48,7 +52,7 @@ export default function Home({
           ))}
         </div>
       ) : (
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-white/5 backdrop-blur-lg border border-white/10 shadow-2xl">
           <CardHeader>
             <CardTitle>No Timezones Selected</CardTitle>
           </CardHeader>
@@ -58,11 +62,11 @@ export default function Home({
         </Card>
       )}
 
-      <Alert variant="default" className="mt-12 max-w-5xl w-full bg-card border-secondary">
+      <Alert variant="default" className="mt-12 max-w-5xl w-full bg-black/10 backdrop-blur-xl border border-white/10 shadow-lg">
         <AlertCircle className="h-4 w-4 text-primary" />
-        <AlertTitle className="text-primary">Did you know?</AlertTitle>
+        <AlertTitle className="text-primary/90">Did you know?</AlertTitle>
         <AlertDescription>
-          Your initial timezone is automatically detected using your browser settings. You can add more timezones or remove existing ones.
+          Your initial timezone is automatically detected. Add or remove timezones to customize your dashboard.
         </AlertDescription>
       </Alert>
     </main>

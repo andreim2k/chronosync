@@ -54,6 +54,8 @@ export function ClockDisplay({
 
   const timezoneInfo = timezones.find((tz) => tz.value === timezone);
   const label = timezoneInfo?.label || timezone;
+  const [city, region] = label.split('(');
+
 
   const formattedTime = time.toLocaleTimeString("en-US", {
     timeZone: timezone,
@@ -74,11 +76,11 @@ export function ClockDisplay({
   const timeDiff = timezoneInfo?.offset;
 
   return (
-    <Card className="w-full transition-all duration-300 ease-in-out hover:shadow-2xl hover:border-primary/50 bg-card/50 backdrop-blur-sm">
+    <Card className="w-full transition-all duration-300 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl">
       <CardHeader className="flex flex-row items-start justify-between pb-2">
         <div className="max-w-[80%]">
-          <CardTitle className="text-xl font-bold">{label}</CardTitle>
-          <CardDescription>{timeDiff ? `UTC ${timeDiff}` : timezone}</CardDescription>
+          <CardTitle className="text-xl font-bold text-slate-200">{city.trim()}</CardTitle>
+          <CardDescription className="text-slate-400">{region ? region.replace(')','') : ''} {timeDiff ? `(UTC ${timeDiff})` : timezone}</CardDescription>
         </div>
         <form action={updateTimezones.bind(null, currentTzs)}>
           <input type="hidden" name="timezone" value={timezone} />
@@ -88,14 +90,14 @@ export function ClockDisplay({
             size="icon"
             type="submit"
             aria-label={`Remove ${label} timezone`}
-            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
           >
             <X className="h-4 w-4" />
           </Button>
         </form>
       </CardHeader>
       <CardContent>
-        <p className="text-5xl lg:text-6xl font-extrabold font-headline tracking-tighter text-primary">
+        <p className="text-5xl lg:text-6xl font-black font-headline tracking-tighter text-primary">
           {formattedTime}
         </p>
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
