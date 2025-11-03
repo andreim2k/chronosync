@@ -15,10 +15,10 @@ import { useState } from "react";
 import { PlusCircle } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
-function SubmitButton() {
+function SubmitButton({ disabled }: { disabled: boolean }) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" disabled={pending} className="bg-primary/90 text-primary-foreground hover:bg-primary/100 rounded-full">
+        <Button type="submit" disabled={pending || disabled} className="bg-primary/90 text-primary-foreground hover:bg-primary/100 rounded-full">
           <PlusCircle className="mr-2 h-4 w-4" /> Add Timezone
         </Button>
     )
@@ -53,7 +53,7 @@ export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
         </SelectContent>
       </Select>
       <input type="hidden" name="intent" value="add" />
-      <SubmitButton />
+      <SubmitButton disabled={!selectedTz} />
     </form>
   );
 }
