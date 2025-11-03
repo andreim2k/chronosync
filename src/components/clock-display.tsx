@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -31,6 +32,24 @@ export function ClockDisplay({
       setTime((prevTime) => new Date(prevTime.getTime() + 1000));
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const syncWithServer = async () => {
+      try {
+        const response = await fetch('/api/time');
+        if (response.ok) {
+          const { time: serverTime } = await response.json();
+          setTime(new Date(serverTime));
+        }
+      } catch (error) {
+        console.error("Failed to sync with server:", error);
+      }
+    };
+
+    const syncInterval = setInterval(syncWithServer, 60000); // 1 minute
+
+    return () => clearInterval(syncInterval);
   }, []);
 
   const timezoneInfo = timezones.find((tz) => tz.value === timezone);
