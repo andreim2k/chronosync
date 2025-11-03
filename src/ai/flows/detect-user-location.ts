@@ -43,14 +43,30 @@ const getLocationFromIp = ai.defineTool({
   }),
 },
 async (input) => {
-  // In a real application, this would call a geolocation API.
-  // This is a placeholder implementation.
-  console.log("calling geolocation API with ip " + input.ipAddress);
-  return {
-    city: 'Mountain View',
-    country: 'USA',
-    timezone: 'America/Los_Angeles',
-  };
+  try {
+    const response = await fetch(`http://ip-api.com/json/${input.ipAddress}`);
+    if (!response.ok) {
+      // Fallback for local development or if the API fails
+      return {
+        city: 'Mountain View',
+        country: 'USA',
+        timezone: 'America/Los_Angeles',
+      };
+    }
+    const data = await response.json();
+    return {
+      city: data.city || 'Unknown',
+      country: data.country || 'Unknown',
+      timezone: data.timezone || 'UTC',
+    };
+  } catch (error) {
+    console.error('Error fetching geolocation:', error);
+    return {
+      city: 'Mountain View',
+      country: 'USA',
+      timezone: 'America/Los_Angeles',
+    };
+  }
 });
 
 const detectUserLocationFlow = ai.defineFlow(
@@ -61,7 +77,7 @@ const detectUserLocationFlow = ai.defineFlow(
   },
   async input => {
     const location = await getLocationFromIp({
-      ipAddress: input.ipAddress ?? '0.0.0.0', // Use a default IP if none is provided
+      ipAddress: input.ipAddress ?? '', // Use an empty string for the API to use the request IP
     });
     return location;
   }

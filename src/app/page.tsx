@@ -1,15 +1,13 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { detectUserLocation } from "@/ai/flows/detect-user-location";
 import { ClockDisplay } from "@/components/clock-display";
 import { TimezoneSelector } from "@/components/timezone-selector";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TimezoneDetector } from "@/components/timezone-detector";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home({
+export default function Home({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -21,21 +19,7 @@ export default async function Home({
     : [];
 
   if (timezones.length === 0) {
-    try {
-      const forwardedFor = headers().get("x-forwarded-for");
-      const ipAddress = forwardedFor ? forwardedFor.split(",")[0] : "8.8.8.8"; // Default to a public IP for testing
-
-      const location = await detectUserLocation({ ipAddress });
-
-      if (location?.timezone) {
-        redirect(`/?tz=${location.timezone}`);
-      } else {
-        redirect(`/?tz=UTC`);
-      }
-    } catch (error) {
-      console.error("Failed to detect user location:", error);
-      redirect(`/?tz=UTC`);
-    }
+    return <TimezoneDetector />;
   }
 
   const uniqueTimezones = [...new Set(timezones)];
@@ -78,7 +62,7 @@ export default async function Home({
         <AlertCircle className="h-4 w-4 text-primary" />
         <AlertTitle className="text-primary">Did you know?</AlertTitle>
         <AlertDescription>
-          Your initial timezone is automatically detected using a GenAI flow. You can add more timezones or remove existing ones.
+          Your initial timezone is automatically detected using your browser settings. You can add more timezones or remove existing ones.
         </AlertDescription>
       </Alert>
     </main>
