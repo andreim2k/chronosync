@@ -29,13 +29,42 @@ export function ClockDisplay({
   const [time, setTime] = useState(() => new Date(initialTime));
   const [isLocalTimezone, setIsLocalTimezone] = useState(false);
 
+  // Initial time sync and starting the clock
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTime((prevTime) => new Date(prevTime.getTime() + 1000));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    let timer: NodeJS.Timeout;
 
+    const syncWithServerAndStartClock = async () => {
+      try {
+        const response = await fetch('/api/time');
+        if (response.ok) {
+          const { time: serverTime } = await response.json();
+          setTime(new Date(serverTime));
+        } else {
+          // Fallback to initial time if API fails
+          setTime(new Date(initialTime));
+        }
+      } catch (error) {
+        console.error("Failed to sync with server on initial load:", error);
+        setTime(new Date(initialTime));
+      } finally {
+        // Start the one-second interval timer *after* the initial sync
+        timer = setInterval(() => {
+          setTime((prevTime) => new Date(prevTime.getTime() + 1000));
+        }, 1000);
+      }
+    };
+    
+    syncWithServerAndStartClock();
+
+    return () => {
+      if (timer) {
+        clearInterval(timer);
+      }
+    };
+  }, [initialTime]);
+
+
+  // Periodic sync every minute
   useEffect(() => {
     const syncWithServer = async () => {
       try {
@@ -75,8 +104,11 @@ export function ClockDisplay({
   const dayProgress = totalMinutes / (24 * 60);
 
   const getDaylightIntensity = () => {
+    // This creates a curve that is low during night, rises during the day, and falls again.
     const intensity = Math.cos((dayProgress - 0.5) * 2 * Math.PI);
+    // Normalize to 0-1 range
     const baseOpacity = (intensity + 1) / 2;
+    // Use a power curve to make the transitions more dramatic
     return Math.pow(baseOpacity, 2);
   };
   
@@ -152,3 +184,4 @@ export function ClockDisplay({
     </Card>
   );
 }
+
