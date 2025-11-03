@@ -26,10 +26,6 @@ function SubmitButton() {
 export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
   const [selectedTz, setSelectedTz] = useState("");
 
-  const availableTimezones = timezoneList.filter(
-    (tz) => !currentTzs.includes(tz.value)
-  );
-
   const formAction = updateTimezones.bind(null, currentTzs);
 
   return (
@@ -44,16 +40,15 @@ export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
           <SelectValue placeholder="Select a timezone" />
         </SelectTrigger>
         <SelectContent>
-          {availableTimezones.length > 0 ? (
-            availableTimezones.map((tz) => (
-              <SelectItem key={tz.value} value={tz.value}>
-                {tz.label}
-              </SelectItem>
-            ))
-          ) : (
-            <div className="p-4 text-sm text-muted-foreground">All timezones added.</div>
-          )
-          }
+          {timezoneList.map((tz) => (
+            <SelectItem
+              key={tz.value}
+              value={tz.value}
+              disabled={currentTzs.includes(tz.value)}
+            >
+              {tz.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <input type="hidden" name="intent" value="add" />
