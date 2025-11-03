@@ -75,11 +75,8 @@ export function ClockDisplay({
   const dayProgress = totalMinutes / (24 * 60);
 
   const getDaylightIntensity = () => {
-    // Peak at noon (0.5 progress), trough at midnight (0 or 1)
     const intensity = Math.cos((dayProgress - 0.5) * 2 * Math.PI);
-    // Map cosine output (-1 to 1) to a 0-1 range for opacity
     const baseOpacity = (intensity + 1) / 2;
-    // Amplify the effect: daytime is brighter, nighttime is darker
     return Math.pow(baseOpacity, 2);
   };
   
@@ -109,13 +106,18 @@ export function ClockDisplay({
       "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative overflow-hidden",
       isLocalTimezone && "shadow-2xl shadow-primary/20 ring-2 ring-primary/50"
       )}>
-        <div 
+      <div 
           className={cn(
             "absolute inset-0 transition-opacity duration-1000 ease-in-out",
-            isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/30 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/5 to-transparent"
+            isDayTime 
+              ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-yellow-300/30 via-orange-400/20 to-transparent" 
+              : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-indigo-500/20 via-purple-800/10 to-transparent"
           )}
-          style={{ opacity: isDayTime ? daylightIntensity * 0.9 + 0.1 : (1 - daylightIntensity) * 0.1 + 0.05 }}
+          style={{ opacity: isDayTime ? daylightIntensity * 0.9 + 0.1 : (1 - daylightIntensity) * 0.4 + 0.05 }}
         ></div>
+        {!isDayTime && (
+          <div className="absolute inset-0 stars opacity-40" style={{ opacity: (1 - daylightIntensity) * 0.5 + 0.1 }} />
+        )}
       <CardHeader className="pb-2 relative z-10">
         <div className="flex justify-between items-start">
             <div>

@@ -86,3 +86,22 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .stars {
+    background-image:
+      radial-gradient(1px 1px at 25px 5px, white, transparent),
+      radial-gradient(1px 1px at 50px 25px, white, transparent),
+      radial-gradient(1px 1px at 100px 8px, white, transparent),
+      radial-gradient(1px 1px at 150px 40px, white, transparent),
+      radial-gradient(1px 1px at 200px 10px, white, transparent),
+      radial-gradient(1.5px 1.5px at 230px 30px, white, transparent);
+    background-size: 250px 50px;
+    animation: twinkle 10s infinite linear;
+  }
+
+  @keyframes twinkle {
+    0% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+    100% { background-position: -500px 0px, -400px 0px, -300px 0px, -200px 0px, -100px 0px, 0px 0px; }
+  }
+}
