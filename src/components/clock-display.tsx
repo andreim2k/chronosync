@@ -118,19 +118,21 @@ export function ClockDisplay({
         </div>
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </CardContent>
-      <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3 z-10">
-        <input type="hidden" name="timezone" value={timezone} />
-        <input type="hidden" name="intent" value="remove" />
-        <Button
-          variant="ghost"
-          size="icon"
-          type="submit"
-          aria-label={`Remove ${label} timezone`}
-          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
-        >
-          <X className="h-4 w-4" />
-        </Button>
-      </form>
+      {!isLocalTimezone && (
+        <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3 z-10">
+          <input type="hidden" name="timezone" value={timezone} />
+          <input type="hidden" name="intent" value="remove" />
+          <Button
+            variant="ghost"
+            size="icon"
+            type="submit"
+            aria-label={`Remove ${label} timezone`}
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </form>
+      )}
     </Card>
   );
 }
