@@ -97,7 +97,7 @@ export function ClockDisplay({
         </form>
       </CardHeader>
       <CardContent>
-        <p className="text-5xl lg:text-6xl font-black font-headline tracking-tighter text-primary">
+        <p className="text-5xl font-black font-headline tracking-tighter text-primary">
           {formattedTime}
         </p>
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
