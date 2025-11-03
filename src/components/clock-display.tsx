@@ -100,7 +100,7 @@ export function ClockDisplay({
       )}>
         <div className={cn(
           "absolute inset-0 transition-all duration-1000 ease-in-out",
-          isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/10 to-transparent"
+          isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/30 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/5 to-transparent"
         )}></div>
       <CardHeader className="pb-2 relative z-10">
         <div className="flex justify-between items-start">
