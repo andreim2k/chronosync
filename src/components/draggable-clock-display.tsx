@@ -11,7 +11,6 @@ const ItemTypes = {
 
 type DraggableClockDisplayProps = {
   timezone: string;
-  initialTime: string;
   currentTzs: string[];
   index: number;
   moveCard: (dragIndex: number, hoverIndex: number) => void;
@@ -19,7 +18,6 @@ type DraggableClockDisplayProps = {
 
 export function DraggableClockDisplay({
   timezone,
-  initialTime,
   currentTzs,
   index,
   moveCard,
@@ -76,7 +74,6 @@ export function DraggableClockDisplay({
     >
       <ClockDisplay
         timezone={timezone}
-        initialTime={initialTime}
         currentTzs={currentTzs}
       />
     </div>

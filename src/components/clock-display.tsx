@@ -17,16 +17,14 @@ import { cn } from "@/lib/utils";
 
 type ClockDisplayProps = {
   timezone: string;
-  initialTime: string;
   currentTzs: string[];
 };
 
 export function ClockDisplay({
   timezone,
-  initialTime,
   currentTzs,
 }: ClockDisplayProps) {
-  const [time, setTime] = useState(() => new Date(initialTime));
+  const [time, setTime] = useState<Date | null>(null);
   const [isLocalTimezone, setIsLocalTimezone] = useState(false);
 
   useEffect(() => {
@@ -51,7 +49,7 @@ export function ClockDisplay({
     return () => {
       clearInterval(timer);
     };
-  }, [initialTime]);
+  }, []);
   
   useEffect(() => {
     const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -61,6 +59,16 @@ export function ClockDisplay({
       setIsLocalTimezone(false);
     }
   }, [timezone]);
+
+  if (!time) {
+    return (
+        <Card className="w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative overflow-hidden h-[170px]">
+            <CardContent className="flex h-full items-center justify-center">
+                <div className="text-primary">Loading...</div>
+            </CardContent>
+        </Card>
+    )
+  }
 
   const timezoneInfo = timezones.find((tz) => tz.value === timezone);
   const label = timezoneInfo?.label || timezone;
@@ -74,11 +82,8 @@ export function ClockDisplay({
   const dayProgress = totalMinutes / (24 * 60);
 
   const getDaylightIntensity = () => {
-    // This creates a curve that is low during night, rises during the day, and falls again.
     const intensity = Math.cos((dayProgress - 0.5) * 2 * Math.PI);
-    // Normalize to 0-1 range
     const baseOpacity = (intensity + 1) / 2;
-    // Use a power curve to make the transitions more dramatic
     return Math.pow(baseOpacity, 2);
   };
   
@@ -154,4 +159,3 @@ export function ClockDisplay({
     </Card>
   );
 }
-

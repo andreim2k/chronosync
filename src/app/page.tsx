@@ -4,10 +4,9 @@ import { ClockPage } from '@/components/clock-page';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
-  const now = new Date();
   return (
     <Suspense fallback={<LoadingState />}>
-      <ClockPage initialTime={now.toISOString()} />
+      <ClockPage />
     </Suspense>
   );
 }
