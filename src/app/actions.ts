@@ -2,32 +2,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { timezones } from "@/lib/timezones";
-
-const TimezoneSchema = z
-  .string()
-  .refine((val) => timezones.map((t) => t.value).includes(val), {
-    message: "Invalid timezone",
-  });
 
 export async function updateTimezones(
   currentTzs: string[],
   formData: FormData
 ) {
+  // This server action is no longer the primary method for UI updates,
+  // but can be kept for non-JS scenarios or adapted.
+  // For now, client-side logic in ClockPage.tsx handles UI changes.
   const newTz = formData.get("timezone") as string;
   const intent = formData.get("intent") as string;
 
   let newTimezones: string[] = [...currentTzs];
 
-  if (intent === "add") {
-    const validatedTimezone = TimezoneSchema.safeParse(newTz);
-    if (
-      validatedTimezone.success &&
-      !newTimezones.includes(validatedTimezone.data)
-    ) {
-      newTimezones.push(validatedTimezone.data);
-    }
+  if (intent === "add" && newTz && !newTimezones.includes(newTz)) {
+    newTimezones.push(newTz);
   } else if (intent === "remove") {
     newTimezones = newTimezones.filter((tz) => tz !== newTz);
   }

@@ -10,27 +10,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { timezones as timezoneList } from "@/lib/timezones";
-import { updateTimezones } from "@/app/actions";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { PlusCircle } from "lucide-react";
-import { useFormStatus } from "react-dom";
 
-function SubmitButton({ disabled }: { disabled: boolean }) {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" disabled={pending || disabled} className="bg-primary/90 text-primary-foreground hover:bg-primary/100 rounded-full">
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Timezone
-        </Button>
-    )
-}
+type TimezoneSelectorProps = {
+  currentTzs: string[];
+  onAddTimezone: (timezone: string) => void;
+};
 
-export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
+export function TimezoneSelector({ currentTzs, onAddTimezone }: TimezoneSelectorProps) {
   const [selectedTz, setSelectedTz] = useState("");
+  const [isPending, startTransition] = useTransition();
 
-  const formAction = updateTimezones.bind(null, currentTzs);
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    startTransition(() => {
+      onAddTimezone(selectedTz);
+    });
+    setSelectedTz("");
+  };
 
   return (
-    <form action={formAction} className="flex gap-2 items-center">
+    <form onSubmit={handleSubmit} className="flex gap-2 items-center">
       <Select
         name="timezone"
         required
@@ -52,8 +53,9 @@ export function TimezoneSelector({ currentTzs }: { currentTzs: string[] }) {
           ))}
         </SelectContent>
       </Select>
-      <input type="hidden" name="intent" value="add" />
-      <SubmitButton disabled={!selectedTz} />
+      <Button type="submit" disabled={isPending || !selectedTz || currentTzs.includes(selectedTz)} className="bg-primary/90 text-primary-foreground hover:bg-primary/100 rounded-full">
+        <PlusCircle className="mr-2 h-4 w-4" /> Add Timezone
+      </Button>
     </form>
   );
 }

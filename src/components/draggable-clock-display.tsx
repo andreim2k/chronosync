@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef } from "react";
@@ -11,16 +12,16 @@ const ItemTypes = {
 
 type DraggableClockDisplayProps = {
   timezone: string;
-  currentTzs: string[];
   index: number;
   moveCard: (dragIndex: number, hoverIndex: number) => void;
+  onRemove: (timezone: string) => void;
 };
 
 export function DraggableClockDisplay({
   timezone,
-  currentTzs,
   index,
   moveCard,
+  onRemove,
 }: DraggableClockDisplayProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -74,7 +75,7 @@ export function DraggableClockDisplay({
     >
       <ClockDisplay
         timezone={timezone}
-        currentTzs={currentTzs}
+        onRemove={onRemove}
       />
     </div>
   );

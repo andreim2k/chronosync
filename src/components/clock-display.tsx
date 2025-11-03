@@ -11,18 +11,17 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { timezones } from "@/lib/timezones";
-import { updateTimezones } from "@/app/actions";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ClockDisplayProps = {
   timezone: string;
-  currentTzs: string[];
+  onRemove: (timezone: string) => void;
 };
 
 export function ClockDisplay({
   timezone,
-  currentTzs,
+  onRemove,
 }: ClockDisplayProps) {
   const [time, setTime] = useState<Date | null>(null);
   const [isLocalTimezone, setIsLocalTimezone] = useState(false);
@@ -34,9 +33,14 @@ export function ClockDisplay({
         if (response.ok) {
           const { time: serverTime } = await response.json();
           setTime(new Date(serverTime));
+        } else {
+          // If fetching fails, set a client-side time to keep ticking.
+          if (!time) setTime(new Date());
         }
       } catch (error) {
         console.error("Failed to sync with server:", error);
+        // If fetching fails, set a client-side time to keep ticking.
+        if (!time) setTime(new Date());
       }
     };
 
@@ -142,19 +146,15 @@ export function ClockDisplay({
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </CardContent>
       {!isLocalTimezone && (
-        <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3 z-10">
-          <input type="hidden" name="timezone" value={timezone} />
-          <input type="hidden" name="intent" value="remove" />
           <Button
             variant="ghost"
             size="icon"
-            type="submit"
+            onClick={() => onRemove(timezone)}
             aria-label={`Remove ${label} timezone`}
-            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
+            className="absolute top-3 right-3 z-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
           >
             <X className="h-4 w-4" />
           </Button>
-        </form>
       )}
     </Card>
   );

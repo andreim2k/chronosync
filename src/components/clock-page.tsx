@@ -10,23 +10,57 @@ import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TimezoneDetector } from "@/components/timezone-detector";
 import { ChronoSyncIcon } from "@/components/chronosync-icon";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { timezones as timezoneList } from "@/lib/timezones";
+
 
 export function ClockPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const getTzFromParams = () => {
+  const getTzFromParams = useCallback(() => {
     const tzParams = searchParams.getAll("tz");
-    return tzParams.length > 0 ? [...new Set(tzParams)] : [];
-  };
+    // Ensure local timezone is always present if no params exist
+    if (tzParams.length === 0) {
+      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (localTz && timezoneList.some(tz => tz.value === localTz)) {
+        return [localTz];
+      }
+      return ["UTC"]; // Fallback
+    }
+    return [...new Set(tzParams)];
+  }, [searchParams]);
 
   const [timezones, setTimezones] = useState(getTzFromParams());
   
   useEffect(() => {
-    setTimezones(getTzFromParams());
-  }, [searchParams]);
+    // Only update state from URL on initial load or if it becomes empty
+    const tzFromParams = getTzFromParams();
+    if (timezones.length === 0 && tzFromParams.length > 0) {
+      setTimezones(tzFromParams);
+    }
+  }, [getTzFromParams, timezones.length]);
+
+  const updateUrl = (newTimezones: string[]) => {
+    const params = new URLSearchParams();
+    newTimezones.forEach((tz) => params.append("tz", tz));
+    router.replace(`/?${params.toString()}`, { scroll: false });
+  };
+  
+  const handleAddTimezone = (timezone: string) => {
+    if (timezone && !timezones.includes(timezone)) {
+      const newTimezones = [...timezones, timezone];
+      setTimezones(newTimezones);
+      updateUrl(newTimezones);
+    }
+  };
+
+  const handleRemoveTimezone = (timezone: string) => {
+    const newTimezones = timezones.filter((tz) => tz !== timezone);
+    setTimezones(newTimezones);
+    updateUrl(newTimezones);
+  };
 
   if (timezones.length === 0) {
     return <TimezoneDetector />;
@@ -37,10 +71,7 @@ export function ClockPage() {
     const [draggedItem] = newTimezones.splice(dragIndex, 1);
     newTimezones.splice(hoverIndex, 0, draggedItem);
     setTimezones(newTimezones);
-
-    const params = new URLSearchParams();
-    newTimezones.forEach((tz) => params.append("tz", tz));
-    router.replace(`/?${params.toString()}`, { scroll: false });
+    updateUrl(newTimezones);
   };
 
   return (
@@ -54,7 +85,7 @@ export function ClockPage() {
             </h1>
           </div>
           <div className="mt-4 lg:mt-0">
-            <TimezoneSelector currentTzs={timezones} />
+            <TimezoneSelector currentTzs={timezones} onAddTimezone={handleAddTimezone} />
           </div>
         </div>
 
@@ -65,7 +96,7 @@ export function ClockPage() {
                 key={tz}
                 index={index}
                 timezone={tz}
-                currentTzs={timezones}
+                onRemove={handleRemoveTimezone}
                 moveCard={moveCard}
               />
             ))}
