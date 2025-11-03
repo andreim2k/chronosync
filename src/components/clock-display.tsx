@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { timezones } from "@/lib/timezones";
 import { updateTimezones } from "@/app/actions";
 import { X, Sun, Moon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type ClockDisplayProps = {
@@ -59,6 +58,8 @@ export function ClockDisplay({
     const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (timezone === localTz) {
       setIsLocalTimezone(true);
+    } else {
+      setIsLocalTimezone(false);
     }
   }, [timezone]);
 
@@ -106,14 +107,14 @@ export function ClockDisplay({
             </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-4">
+      <CardContent className="flex flex-col items-center justify-center">
+        <div className="flex items-center gap-2">
           {isDayTime ? <Sun className="text-yellow-400" /> : <Moon className="text-slate-400" />}
           <p className="text-5xl font-black font-headline tracking-tighter text-primary">
             {formattedTime}
           </p>
         </div>
-        <p className="text-sm text-muted-foreground ml-10">{formattedDate}</p>
+        <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </CardContent>
       <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3">
         <input type="hidden" name="timezone" value={timezone} />
