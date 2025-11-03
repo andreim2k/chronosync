@@ -29,42 +29,6 @@ export function ClockDisplay({
   const [time, setTime] = useState(() => new Date(initialTime));
   const [isLocalTimezone, setIsLocalTimezone] = useState(false);
 
-  // Initial time sync and starting the clock
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    const syncWithServerAndStartClock = async () => {
-      try {
-        const response = await fetch('/api/time');
-        if (response.ok) {
-          const { time: serverTime } = await response.json();
-          setTime(new Date(serverTime));
-        } else {
-          // Fallback to initial time if API fails
-          setTime(new Date(initialTime));
-        }
-      } catch (error) {
-        console.error("Failed to sync with server on initial load:", error);
-        setTime(new Date(initialTime));
-      } finally {
-        // Start the one-second interval timer *after* the initial sync
-        timer = setInterval(() => {
-          setTime((prevTime) => new Date(prevTime.getTime() + 1000));
-        }, 1000);
-      }
-    };
-    
-    syncWithServerAndStartClock();
-
-    return () => {
-      if (timer) {
-        clearInterval(timer);
-      }
-    };
-  }, [initialTime]);
-
-
-  // Periodic sync every minute
   useEffect(() => {
     const syncWithServer = async () => {
       try {
@@ -78,10 +42,16 @@ export function ClockDisplay({
       }
     };
 
-    const syncInterval = setInterval(syncWithServer, 60000); // 1 minute
+    // Initial sync
+    syncWithServer();
 
-    return () => clearInterval(syncInterval);
-  }, []);
+    // Sync every second from the server
+    const timer = setInterval(syncWithServer, 1000);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, [initialTime]);
   
   useEffect(() => {
     const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
