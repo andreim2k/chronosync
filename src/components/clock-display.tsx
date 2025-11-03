@@ -95,7 +95,8 @@ export function ClockDisplay({
   return (
     <Card className={cn(
       "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative",
-      isDayTime ? "bg-blue-400/10" : "bg-indigo-900/10"
+      isDayTime ? "bg-blue-400/10" : "bg-indigo-900/10",
+      isLocalTimezone && "shadow-2xl shadow-primary/20 ring-2 ring-primary/50"
       )}>
       <CardHeader className="pb-2">
         <div className="flex justify-between items-start">
@@ -103,7 +104,6 @@ export function ClockDisplay({
               <CardTitle className="text-xl font-bold text-slate-200">{city.trim()}</CardTitle>
               <CardDescription className="text-slate-400">{region ? region.replace(')','') : ''} {timeDiff ? `(UTC ${timeDiff})` : timezone}</CardDescription>
             </div>
-            {isLocalTimezone && <Badge variant="secondary">Your Timezone</Badge>}
         </div>
       </CardHeader>
       <CardContent>
