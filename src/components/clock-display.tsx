@@ -67,12 +67,23 @@ export function ClockDisplay({
   const label = timezoneInfo?.label || timezone;
   const [city, region] = label.split('(');
 
-  const hour = parseInt(time.toLocaleTimeString("en-US", {
-    timeZone: timezone,
-    hour: "2-digit",
-    hour12: false,
-  }), 10);
+  const localTimeForCalc = new Date(time.toLocaleString("en-US", { timeZone: timezone }));
+  const hour = localTimeForCalc.getHours();
+  const minutes = localTimeForCalc.getMinutes();
+  
+  const totalMinutes = hour * 60 + minutes;
+  const dayProgress = totalMinutes / (24 * 60);
 
+  const getDaylightIntensity = () => {
+    // Peak at noon (0.5 progress), trough at midnight (0 or 1)
+    const intensity = Math.cos((dayProgress - 0.5) * 2 * Math.PI);
+    // Map cosine output (-1 to 1) to a 0-1 range for opacity
+    const baseOpacity = (intensity + 1) / 2;
+    // Amplify the effect: daytime is brighter, nighttime is darker
+    return Math.pow(baseOpacity, 2);
+  };
+  
+  const daylightIntensity = getDaylightIntensity();
   const isDayTime = hour >= 6 && hour < 18;
 
   const formattedTime = time.toLocaleTimeString("en-US", {
@@ -98,10 +109,13 @@ export function ClockDisplay({
       "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative overflow-hidden",
       isLocalTimezone && "shadow-2xl shadow-primary/20 ring-2 ring-primary/50"
       )}>
-        <div className={cn(
-          "absolute inset-0 transition-all duration-1000 ease-in-out",
-          isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/30 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/5 to-transparent"
-        )}></div>
+        <div 
+          className={cn(
+            "absolute inset-0 transition-opacity duration-1000 ease-in-out",
+            isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/30 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/5 to-transparent"
+          )}
+          style={{ opacity: isDayTime ? daylightIntensity * 0.7 + 0.3 : (1 - daylightIntensity) * 0.3 + 0.1 }}
+        ></div>
       <CardHeader className="pb-2 relative z-10">
         <div className="flex justify-between items-start">
             <div>
@@ -136,3 +150,4 @@ export function ClockDisplay({
     </Card>
   );
 }
+
