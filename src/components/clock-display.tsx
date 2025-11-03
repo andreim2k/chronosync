@@ -114,7 +114,7 @@ export function ClockDisplay({
             "absolute inset-0 transition-opacity duration-1000 ease-in-out",
             isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/30 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/5 to-transparent"
           )}
-          style={{ opacity: isDayTime ? daylightIntensity * 0.7 + 0.3 : (1 - daylightIntensity) * 0.3 + 0.1 }}
+          style={{ opacity: isDayTime ? daylightIntensity * 0.9 + 0.1 : (1 - daylightIntensity) * 0.1 + 0.05 }}
         ></div>
       <CardHeader className="pb-2 relative z-10">
         <div className="flex justify-between items-start">
@@ -150,4 +150,3 @@ export function ClockDisplay({
     </Card>
   );
 }
-
