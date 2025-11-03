@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { timezones } from "@/lib/timezones";
 import { updateTimezones } from "@/app/actions";
-import { X, Sun, Moon } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ClockDisplayProps = {
@@ -95,11 +95,14 @@ export function ClockDisplay({
 
   return (
     <Card className={cn(
-      "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative",
-      isDayTime ? "bg-blue-400/10" : "bg-indigo-900/10",
+      "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative overflow-hidden",
       isLocalTimezone && "shadow-2xl shadow-primary/20 ring-2 ring-primary/50"
       )}>
-      <CardHeader className="pb-2">
+        <div className={cn(
+          "absolute inset-0 transition-all duration-1000 ease-in-out",
+          isDayTime ? "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 to-transparent" : "bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/10 to-transparent"
+        )}></div>
+      <CardHeader className="pb-2 relative z-10">
         <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-xl font-bold text-slate-200">{city.trim()}</CardTitle>
@@ -107,16 +110,15 @@ export function ClockDisplay({
             </div>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center">
+      <CardContent className="flex flex-col items-center justify-center relative z-10">
         <div className="flex items-center gap-2">
-          {isDayTime ? <Sun className="text-yellow-400" /> : <Moon className="text-slate-400" />}
           <p className="text-5xl font-black font-headline tracking-tighter text-primary">
             {formattedTime}
           </p>
         </div>
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </CardContent>
-      <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3">
+      <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3 z-10">
         <input type="hidden" name="timezone" value={timezone} />
         <input type="hidden" name="intent" value="remove" />
         <Button
