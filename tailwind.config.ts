@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Orbitron', 'sans-serif'],
+        body: ['Roboto', 'sans-serif'],
+        headline: ['"Roboto Mono"', 'monospace'],
         code: ['monospace'],
       },
       colors: {
