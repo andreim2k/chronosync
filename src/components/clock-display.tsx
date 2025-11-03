@@ -12,7 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { timezones } from "@/lib/timezones";
 import { updateTimezones } from "@/app/actions";
-import { X } from "lucide-react";
+import { X, Sun, Moon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 type ClockDisplayProps = {
   timezone: string;
@@ -26,6 +28,7 @@ export function ClockDisplay({
   currentTzs,
 }: ClockDisplayProps) {
   const [time, setTime] = useState(() => new Date(initialTime));
+  const [isLocalTimezone, setIsLocalTimezone] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -51,11 +54,25 @@ export function ClockDisplay({
 
     return () => clearInterval(syncInterval);
   }, []);
+  
+  useEffect(() => {
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timezone === localTz) {
+      setIsLocalTimezone(true);
+    }
+  }, [timezone]);
 
   const timezoneInfo = timezones.find((tz) => tz.value === timezone);
   const label = timezoneInfo?.label || timezone;
   const [city, region] = label.split('(');
 
+  const hour = parseInt(time.toLocaleTimeString("en-US", {
+    timeZone: timezone,
+    hour: "2-digit",
+    hour12: false,
+  }), 10);
+
+  const isDayTime = hour >= 6 && hour < 18;
 
   const formattedTime = time.toLocaleTimeString("en-US", {
     timeZone: timezone,
@@ -76,20 +93,27 @@ export function ClockDisplay({
   const timeDiff = timezoneInfo?.offset;
 
   return (
-    <Card className="w-full transition-all duration-300 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative">
-      <CardHeader className="pb-2">
+    <Card className={cn(
+      "w-full transition-all duration-500 ease-in-out hover:shadow-2xl hover:shadow-primary/10 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl relative",
+      isDayTime ? "bg-blue-400/10" : "bg-indigo-900/10"
+      )}>
+      <CardHeader className="pb-2 flex-row justify-between items-start">
         <div>
           <CardTitle className="text-xl font-bold text-slate-200">{city.trim()}</CardTitle>
           <CardDescription className="text-slate-400">{region ? region.replace(')','') : ''} {timeDiff ? `(UTC ${timeDiff})` : timezone}</CardDescription>
         </div>
+        {isLocalTimezone && <Badge variant="secondary">Your Timezone</Badge>}
       </CardHeader>
       <CardContent>
-        <p className="text-5xl font-black font-headline tracking-tighter text-primary">
-          {formattedTime}
-        </p>
-        <p className="text-sm text-muted-foreground">{formattedDate}</p>
+        <div className="flex items-center gap-4">
+          {isDayTime ? <Sun className="text-yellow-400" /> : <Moon className="text-slate-400" />}
+          <p className="text-5xl font-black font-headline tracking-tighter text-primary">
+            {formattedTime}
+          </p>
+        </div>
+        <p className="text-sm text-muted-foreground ml-10">{formattedDate}</p>
       </CardContent>
-      <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-2 right-2">
+      <form action={updateTimezones.bind(null, currentTzs)} className="absolute top-3 right-3">
         <input type="hidden" name="timezone" value={timezone} />
         <input type="hidden" name="intent" value="remove" />
         <Button
